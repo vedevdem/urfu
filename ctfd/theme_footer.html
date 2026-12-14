@@ -1,0 +1,67 @@
+<script>
+/* УрФУ CTF: русификация карточки задания (CTFd 3.8.9, тема core).
+   В официальном русском переводе CTFd строка "Submit" переведена как «Войти»
+   (одна строка на форму входа и на сдачу флага), а подсказки, счётчик попыток
+   и ответы на флаг не переведены вовсе. Скрипт меняет только эти тексты и только
+   при русском интерфейсе (английский не трогает). Подключается через
+   Admin → Config → Theme → Theme Footer — это делает scripts/setup_ctfd.py. */
+(function () {
+  "use strict";
+
+  function points(n) {
+    var a = n % 10, b = n % 100;
+    if (a === 1 && b !== 11) return "балл";
+    if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return "балла";
+    return "баллов";
+  }
+
+  // Ответы сервера на сданный флаг (CTFd отдаёт их только по-английски)
+  var MESSAGES = [
+    [/^Correct$/, function () { return "Верно!"; }],
+    [/^Correct but you already solved this$/, function () { return "Верно, но ваша команда уже решила это задание"; }],
+    [/^Incorrect$/, function () { return "Неверно"; }],
+    [/^Incorrect\. You have (\d+) tr(?:y|ies) remaining\.$/, function (m) { return "Неверно. Осталось попыток: " + m[1]; }],
+    [/^Not accepted\. You have 0 tries remaining$/, function () { return "Не принято: попытки закончились"; }],
+    [/^You're submitting flags too fast\. Try again in (\d+) seconds\.$/, function (m) { return "Слишком часто. Попробуйте снова через " + m[1] + " с"; }]
+  ];
+
+  function fix() {
+    var btn = document.getElementById("challenge-submit");
+    if (!btn) return;                                    // карточка задания не открыта
+    var label = btn.textContent.trim();
+    if (label !== "Войти" && label !== "Отправить") return;  // интерфейс не русский
+    if (label === "Войти") btn.textContent = "Отправить";
+
+    var card = btn.closest(".modal") || document;
+
+    card.querySelectorAll("details > summary").forEach(function (s) {
+      var m = s.textContent.trim().match(/^Unlock Hint for (\d+) points?$/);
+      if (m) s.textContent = "Открыть подсказку за " + m[1] + " " + points(+m[1]);
+    });
+
+    card.querySelectorAll("p.text-center").forEach(function (p) {  // «1/3 attempts»
+      p.childNodes.forEach(function (n) {
+        if (n.nodeType === 3 && /^\s*attempts?\s*$/.test(n.nodeValue)) n.nodeValue = " попыток";
+      });
+    });
+
+    card.querySelectorAll(".notification-row strong").forEach(function (s) {
+      var t = s.textContent.trim();
+      for (var i = 0; i < MESSAGES.length; i++) {
+        var m = t.match(MESSAGES[i][0]);
+        if (m) { s.textContent = MESSAGES[i][1](m); break; }
+      }
+    });
+
+    var page = window.CTFd && window.CTFd.pages && window.CTFd.pages.challenge;
+    if (page && !page.urfuRu) {                          // окно «открыть платную подсказку?»
+      page.displayUnlock = function () {
+        return confirm("Открыть подсказку? Её стоимость спишется с баллов команды.");
+      };
+      page.urfuRu = true;
+    }
+  }
+
+  new MutationObserver(fix).observe(document.body, { childList: true, subtree: true });
+})();
+</script>

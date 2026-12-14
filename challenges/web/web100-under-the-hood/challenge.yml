@@ -1,0 +1,22 @@
+name: "Под капотом"
+author: "Краснов Н. Ю."
+category: web
+value: 100
+type: standard
+description: |-
+  Нам прислали ссылку на «пустую» страницу личного кабинета и уверяют, что флага на ней нет.
+  На экране — действительно нет. А если заглянуть под капот?
+
+  Формат флага: `urfu{...}`
+connection_info: http://localhost:8101
+flags:
+  - urfu{inspect_the_page_source}
+tags:
+  - web
+  - recon
+  - easy
+hints:
+  - content: "Открой код страницы (Ctrl+U), посмотри /robots.txt и подключённый app.js. Флаг собран из трёх кусков."
+    cost: 0
+state: visible
+version: "1.0"

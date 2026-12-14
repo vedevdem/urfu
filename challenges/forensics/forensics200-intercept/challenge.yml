@@ -1,0 +1,24 @@
+name: "Перехват"
+author: "Краснов Н. Ю."
+category: forensics
+value: 200
+type: standard
+description: |-
+  Сисадмин клянётся, что «всё секретное лежит в архиве под паролем».
+  Мы записали трафик его рабочего компьютера, пока он заходил на внутренний портал.
+  Разберите дамп `capture.pcap`: что он успел скачать и что внутри?
+
+  Формат флага: `urfu{...}`
+flags:
+  - urfu{pcap_never_forgets}
+tags:
+  - forensics
+  - pcap
+  - medium
+files:
+  - files/capture.pcap
+hints:
+  - content: "Wireshark: File → Export Objects → HTTP. Архив закрыт паролем — но и пароль ходил по сети открытым текстом (фильтр http.request.method == \"POST\")."
+    cost: 20
+state: visible
+version: "1.0"

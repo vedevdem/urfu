@@ -1,0 +1,22 @@
+name: "Вход для своих"
+author: "Краснов Н. Ю."
+category: web
+value: 200
+type: standard
+description: |-
+  Внутренний портал с формой входа. Пароль администратора нам неизвестен,
+  но форма, похоже, слишком доверчива к тому, что в неё вводят. Войдите как admin.
+
+  Формат флага: `urfu{...}`
+connection_info: http://localhost:8102
+flags:
+  - urfu{sql_injection_bypass_login}
+tags:
+  - web
+  - sqli
+  - medium
+hints:
+  - content: "Что произойдёт, если в поле логина оставить одинарную кавычку? А если дописать условие, которое всегда истинно, и закомментировать остаток запроса?"
+    cost: 20
+state: visible
+version: "1.0"

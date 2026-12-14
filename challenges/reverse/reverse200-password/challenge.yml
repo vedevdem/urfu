@@ -1,0 +1,25 @@
+name: "Проверка пароля"
+author: "Краснов Н. Ю."
+category: reverse
+value: 200
+type: standard
+description: |-
+  Программа `task` просит пароль, но в открытом виде его в файле нет — проверка идёт преобразованием.
+  Разберись, как устроена проверка, и восстанови пароль. Введёшь верный — программа покажет флаг.
+
+  Запуск: `chmod +x task && ./task`
+
+  Формат флага: `urfu{...}`
+flags:
+  - urfu{x0r_1s_n0t_h4rd}
+tags:
+  - reverse
+  - xor
+  - medium
+files:
+  - files/task
+hints:
+  - content: "В strings пароля нет. Открой main в Ghidra: ввод посимвольно XOR-ится с числом от позиции и сравнивается с массивом target. XOR обратим — восстанови пароль: password[i] = target[i] ^ (0x13 + i)."
+    cost: 20
+state: visible
+version: "1.0"

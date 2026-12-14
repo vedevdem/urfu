@@ -1,0 +1,13 @@
+# Секреты
+.env
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Локальные данные и сборки
+.data/
+*.db
+build/

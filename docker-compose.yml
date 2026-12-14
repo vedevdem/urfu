@@ -1,0 +1,138 @@
+# CTF-стенд «Проектный практикум» (УрФУ)
+# Запуск:  cp .env.example .env  →  заменить change-me  →  docker compose up -d --build
+#          →  python3 scripts/setup_ctfd.py   (подробно — README.md)
+# 12 сервисов: CTFd + MariaDB + Redis и 9 сервисов тасок (web, osint, pwn).
+
+name: urfu-ctf
+
+services:
+  # Платформа: веб-морда, команды, сдача флагов, скорборд
+  ctfd:
+    image: ctfd/ctfd:3.8.9
+    restart: unless-stopped
+    ports:
+      # По умолчанию слушает только 127.0.0.1 (localhost). Поменять — CTFD_BIND в .env
+      - "${CTFD_BIND:-127.0.0.1}:${CTFD_PORT:-8000}:8000"
+    environment:
+      SECRET_KEY: ${CTFD_SECRET_KEY:?задайте CTFD_SECRET_KEY в .env}
+      DATABASE_URL: mysql+pymysql://ctfd:${MARIADB_PASSWORD:?задайте MARIADB_PASSWORD в .env}@db/ctfd
+      REDIS_URL: redis://cache:6379
+      UPLOAD_FOLDER: /var/uploads
+      LOG_FOLDER: /var/log/CTFd
+      ACCESS_LOG: "-"
+      ERROR_LOG: "-"
+      WORKERS: 1
+      # REVERSE_PROXY не включаем: перед CTFd нет nginx, и иначе участник
+      # мог бы подделать свой IP заголовком X-Forwarded-For
+    volumes:
+      - ctfd-uploads:/var/uploads
+      - ctfd-logs:/var/log/CTFd
+    depends_on:
+      - db
+      - cache
+    networks:
+      - default
+      - internal
+
+  # База данных CTFd (пользователи, команды, решения)
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?задайте MARIADB_ROOT_PASSWORD в .env}
+      MARIADB_USER: ctfd
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:?задайте MARIADB_PASSWORD в .env}
+      MARIADB_DATABASE: ctfd
+      MARIADB_AUTO_UPGRADE: "1"
+    command: [mysqld, --character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci, --wait_timeout=28800, --log-warnings=0]
+    volumes:
+      - db-data:/var/lib/mysql
+    networks:
+      - internal
+
+  # Кэш CTFd (сессии, скорборд)
+  cache:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+    networks:
+      - internal
+
+  # --- Сервисы-мишени тасок (этап 1: web) ---
+  # Каждый слушает только на 127.0.0.1; участник открывает их по указанному порту.
+  web100:
+    build: ./challenges/web/web100-under-the-hood/src
+    restart: unless-stopped
+    ports:
+      - "${CTFD_BIND:-127.0.0.1}:8101:8080"
+
+  web200:
+    build: ./challenges/web/web200-insiders-only/src
+    restart: unless-stopped
+    ports:
+      - "${CTFD_BIND:-127.0.0.1}:8102:8080"
+
+  web300:
+    build: ./challenges/web/web300-templater/src
+    restart: unless-stopped
+    ports:
+      - "${CTFD_BIND:-127.0.0.1}:8103:8080"
+
+  # --- Сервисы-мишени тасок (этап 2: osint) ---
+  # Сайты стенда; все персонажи, город и компания на них вымышлены.
+  osint100:
+    build: ./challenges/osint/osint100-where-taken/src
+    restart: unless-stopped
+    ports:
+      - "${CTFD_BIND:-127.0.0.1}:8201:8080"
+
+  osint200:
+    build: ./challenges/osint/osint200-nickname/src
+    restart: unless-stopped
+    ports:
+      - "${CTFD_BIND:-127.0.0.1}:8202:8080"
+
+  osint300:
+    build: ./challenges/osint/osint300-leak/src
+    restart: unless-stopped
+    ports:
+      - "${CTFD_BIND:-127.0.0.1}:8203:8080"
+
+  # --- Сервисы-мишени тасок (этап 3: pwn) ---
+  # Бинарник раздаётся по TCP через socat; подключение участника — nc <host> <порт>.
+  pwn100:
+    build:
+      context: ./challenges/pwn/pwn100-overflow
+      dockerfile: src/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${CTFD_BIND:-127.0.0.1}:9101:8080"
+
+  pwn200:
+    build:
+      context: ./challenges/pwn/pwn200-ret2win
+      dockerfile: src/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${CTFD_BIND:-127.0.0.1}:9102:8080"
+
+  pwn300:
+    build:
+      context: ./challenges/pwn/pwn300-format
+      dockerfile: src/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${CTFD_BIND:-127.0.0.1}:9103:8080"
+
+networks:
+  default:
+  # Внутренняя сеть без выхода наружу: БД и кэш видит только CTFd
+  internal:
+    internal: true
+
+volumes:
+  ctfd-uploads:
+  ctfd-logs:
+  db-data:
+  redis-data:

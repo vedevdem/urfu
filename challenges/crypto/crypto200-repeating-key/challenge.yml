@@ -1,0 +1,24 @@
+name: "Повторяющийся ключ"
+author: "Краснов Н. Ю."
+category: crypto
+value: 200
+type: standard
+description: |-
+  На флешке нашли скрипт-шифратор и результат его работы. Ключ из скрипта предусмотрительно удалили.
+  Ключ короткий — всего 5 байт. А формат флага вы знаете…
+
+  Формат флага: `urfu{...}`
+flags:
+  - urfu{known_plaintext_breaks_xor}
+tags:
+  - crypto
+  - xor
+  - medium
+files:
+  - files/encrypt.py
+  - files/cipher.txt
+hints:
+  - content: "XOR обратим: если A ⊕ K = C, то C ⊕ A = K. Какие байты открытого текста вам известны заранее?"
+    cost: 20
+state: visible
+version: "1.0"

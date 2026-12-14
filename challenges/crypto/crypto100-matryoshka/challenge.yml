@@ -1,0 +1,23 @@
+name: "Матрёшка"
+author: "Краснов Н. Ю."
+category: crypto
+value: 100
+type: standard
+description: |-
+  Перехватили «шифровку» из чата первокурсников. Автор уверяет, что её никто и никогда не прочитает.
+  Похоже, слоёв несколько — снимай по одному, как с матрёшки.
+
+  Формат флага: `urfu{...}`
+flags:
+  - urfu{encoding_is_not_encryption}
+tags:
+  - crypto
+  - encoding
+  - easy
+files:
+  - files/matryoshka.txt
+hints:
+  - content: "Посмотри на набор символов строки и на её конец. Какие кодировки так выглядят?"
+    cost: 0
+state: visible
+version: "1.0"

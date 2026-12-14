@@ -1,0 +1,25 @@
+name: "Строки"
+author: "Краснов Н. Ю."
+category: reverse
+value: 100
+type: standard
+description: |-
+  Нашли программу, которая просит пароль. Исходников нет, только исполняемый файл `task` (Linux ELF).
+  Введёшь верный пароль — программа покажет флаг. Но, может, и подбирать ничего не придётся.
+
+  Запуск: `chmod +x task && ./task`
+
+  Формат флага: `urfu{...}`
+flags:
+  - urfu{strings_reveal_secrets}
+tags:
+  - reverse
+  - strings
+  - easy
+files:
+  - files/task
+hints:
+  - content: "Программе не обязательно отвечать — её можно прочитать. Команда strings task выводит все текстовые строки из файла. Поищи среди них urfu{ и сам пароль."
+    cost: 0
+state: visible
+version: "1.0"

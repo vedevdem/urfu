@@ -1,0 +1,25 @@
+# Описание таски для CTFd (подмножество формата ctfcli).
+# Импорт в CTFd: python3 scripts/setup_ctfd.py
+# Папки, чьё имя начинается с «_», при импорте пропускаются.
+name: "Название таски"
+author: "Краснов Н. Ю."
+category: web            # web | crypto | reverse | pwn | forensics | osint
+value: 100               # 100 / 200 / 300
+type: standard
+description: |-
+  Легенда таски — то, что видит участник.
+
+  Формат флага: `urfu{...}`
+connection_info: http://localhost:8101   # адрес сервиса; у файловых тасок строку удалить
+flags:
+  - urfu{example_flag}
+tags:
+  - web
+  - easy
+files:
+  - files/example.txt    # путь относительно папки таски; если файлов нет — удалить блок
+hints:
+  - content: "Подсказка участнику"
+    cost: 0
+state: visible
+version: "0.1"

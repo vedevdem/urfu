@@ -1,0 +1,23 @@
+name: "Битый файл"
+author: "Краснов Н. Ю."
+category: forensics
+value: 100
+type: standard
+description: |-
+  На изъятой флешке нашли снимок `evidence.png`, но ни один просмотрщик его не открывает:
+  «формат не поддерживается». Похоже, файл испортили нарочно — но не до конца.
+
+  Формат флага: `urfu{...}`
+flags:
+  - urfu{magic_bytes_matter}
+tags:
+  - forensics
+  - file-format
+  - easy
+files:
+  - files/evidence.png
+hints:
+  - content: "Команда file отвечает «data». Сравни первые байты файла с сигнатурой PNG: 89 50 4E 47 0D 0A 1A 0A."
+    cost: 0
+state: visible
+version: "1.0"

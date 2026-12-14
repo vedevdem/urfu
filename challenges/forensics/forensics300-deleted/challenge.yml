@@ -1,0 +1,23 @@
+name: "Удалённое"
+author: "Краснов Н. Ю."
+category: forensics
+value: 300
+type: standard
+description: |-
+  Сотрудник уволился и вернул служебную флешку. Говорит, всё лишнее с неё удалил.
+  Вот её побайтовый образ — `usb.img`. Проверьте, так ли это.
+
+  Формат флага: `urfu{...}`
+flags:
+  - urfu{deleted_is_not_gone}
+tags:
+  - forensics
+  - disk
+  - hard
+files:
+  - files/usb.img
+hints:
+  - content: "Удалённый файл пропадает из каталога, но его данные остаются на диске, пока их не перезапишут. Попробуй fls и icat из Sleuth Kit (или Autopsy). А пароль мог остаться в истории команд."
+    cost: 30
+state: visible
+version: "1.0"

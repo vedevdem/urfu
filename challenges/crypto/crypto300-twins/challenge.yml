@@ -1,0 +1,25 @@
+name: "Близнецы"
+author: "Краснов Н. Ю."
+category: crypto
+value: 300
+type: standard
+description: |-
+  Админ сгенерировал RSA-ключ «на скорую руку» и зашифровал им флаг.
+  Говорят, простые числа у него получились похожими, как близнецы.
+  Есть генератор ключа и то, что он вывел.
+
+  Формат флага: `urfu{...}`
+flags:
+  - urfu{fermat_loves_close_primes}
+tags:
+  - crypto
+  - rsa
+  - hard
+files:
+  - files/keygen.py
+  - files/output.txt
+hints:
+  - content: "Если p и q почти равны, то √n лежит между ними. Вспомни метод факторизации Ферма: n = a² − b² = (a − b)(a + b)."
+    cost: 30
+state: visible
+version: "1.0"
